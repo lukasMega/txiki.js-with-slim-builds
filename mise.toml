@@ -1,6 +1,7 @@
 [tools]
 node = "24"
-"ubi:saghul/txiki.js" = { version = "26.6.0", exe = "tjs" }
+"github:saghul/txiki.js" = "26.6.0"
+pnpm = "11.28.8"
 
 # Size-optimized build recipes, ordered smallest binary first.
 #
