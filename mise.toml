@@ -413,6 +413,14 @@ mise run sync:regen
 description = "Regenerate the committed bundles from the merged sources"
 run = """
 set -eu
+# A merge that moves a submodule pointer leaves the old commit checked out,
+# with the old patches/ applied, so the build silently mixes old deps with new
+# tests. Their only local edits are those patches, which configure re-applies.
+git submodule status | awk '/^[+]/{print $2}' | while read -r sm; do
+  echo "updating $sm (discarding its configure-applied patches)"
+  git -C "$sm" checkout -q .
+  git submodule update -- "$sm"
+done
 make js
 git add src/bundles/c
 git status --porcelain --untracked-files=no
