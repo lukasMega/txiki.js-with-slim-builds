@@ -28,7 +28,8 @@
     "test-fetch-cookie-secure-httponly.js",
     "test-fetch-response-set-cookie.js",
     "test-serve-set-cookie-h2.js",
-    "test-import-https-alpn-no-h3-over-tcp.js"
+    "test-import-https-alpn-no-h3-over-tcp.js",
+    "test-httpserver-slow-handler.js"
   ],
   "bundledCa": [
     "test-tls-external.js"

@@ -84,6 +84,9 @@ jobs:
         env:
           TJS_TEST_EXE: ${{ github.workspace }}/dist/${{ matrix.profile }}/tjs
           TJS_TEST_LIBDIR: ./build-host
+        # Explicit bash adds -o pipefail; the default shell is plain `bash -e`,
+        # so a failing suite piped through tee reported success.
+        shell: bash
         run: ./build-host/tjs test tests/ 2>&1 | tee test-output.txt
 
       - name: Job summary
