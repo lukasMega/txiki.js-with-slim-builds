@@ -43,9 +43,9 @@ jobs:
         profile: [ min, ffi, tls, ffi-tls, sqlite, ffi-tls-sqlite ]
     env:
       # `mise run` installs every tool in mise.toml first, and upstream publishes
-      # no Linux asset for the `ubi:saghul/txiki.js` pin -- the job would die
+      # no Linux asset for the `github:saghul/txiki.js` pin -- the job would die
       # installing a binary it never uses.
-      MISE_DISABLE_TOOLS: 'ubi:saghul/txiki.js'
+      MISE_DISABLE_TOOLS: 'github:saghul/txiki.js'
     steps:
       - uses: actions/checkout@v7
         with:
