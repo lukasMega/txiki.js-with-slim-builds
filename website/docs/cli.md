@@ -25,6 +25,13 @@ These options apply before the subcommand:
 | `--stack-size SIZE` | Maximum JavaScript stack size, in bytes (default: 1024 KB) |
 | `--wasm-stack-size SIZE` | WebAssembly stack size, in bytes (default: 512 KB) |
 | `--tls-ca FILE` | Path to a custom CA bundle PEM file (overrides the embedded Mozilla bundle) |
+| `--preload FILE` | Load a module before the program (`run`, `eval`, `serve`, the REPL or stdin), and in every Worker before its script. Can be repeated; the modules load in the given order, each one finishing (including top-level `await`) before the next |
+
+For example, to make a polyfill available to code you can't or don't want to change:
+
+```bash
+tjs --preload ./buffer-shim.js run app.js
+```
 
 ## Subcommands
 
@@ -156,7 +163,7 @@ For programmatic control over WASI, use the [`tjs:wasi`](/docs/api/tjs-wasi) mod
 
 | Variable | Description |
 |----------|-------------|
-| `TJS_HOME` | Overrides the home/cache directory (default `~/.tjs`). Stores the HTTP cookie jar (`cookies.txt`), the cached esbuild binary (`esbuild/<version>/`), the REPL history database (`history.db`), extracted app packages (`tpk_cache/<buildId>/`), and the `localStorage` database (`localStorage.db`). |
+| `TJS_HOME` | Overrides the home/cache directory (default `~/.tjs`). Stores the HTTP cookie jar (`cookies.txt`), the cached esbuild binary (`esbuild/<version>/`), the REPL history database (`history.db`), extracted app packages (`tpk_cache/<buildId>/`), and the `localStorage` database (`localStorage.db`). A program can set it with `tjs.env.TJS_HOME` to an existing directory: `localStorage` uses the value it has when first accessed, and the cookie jar the value it has at the first request, server or worker. |
 | `TJS_CA_BUNDLE` | Path to a custom TLS CA bundle PEM file. |
 | `SSL_CERT_FILE` | Fallback path to a custom TLS CA bundle PEM file. |
 
