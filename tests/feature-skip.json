@@ -52,7 +52,8 @@
   "cli.eval": [
     "test-console-*.js",
     "test-mem-limit.js",
-    "test-import-https-alpn-no-h3-over-tcp.js"
+    "test-import-https-alpn-no-h3-over-tcp.js",
+    "test-preload-commands.js"
   ],
   "cli.serve": [
     "test-serve-basic.js",
@@ -63,7 +64,8 @@
     "test-serve-websocket-query.js",
     "test-fetch-formdata-roundtrip.js",
     "test-import-http.js",
-    "test-import-http-timeout.js"
+    "test-import-http-timeout.js",
+    "test-preload-commands.js"
   ],
   "cli.bundler": [
     "test-bundle-*.js"

@@ -73,6 +73,7 @@ export class TLSSocket extends BaseStreamSocket {
                 ...this._buildOpenedInfo(),
                 ...formatTLSAddress(localAddr, remoteAddr),
                 alpn: handle.getAlpn(),
+                peerCertificate: handle.getPeerCertificate(),
             };
         } catch (error) {
             silentClose(handle);

@@ -45,8 +45,6 @@ Object.defineProperty(tjs.engine, 'cli', {
 /**
  * Before we do anything else, create our "home" directory,
  * so other parts of the code which need it can find it.
- * Also set the cookie jar path, since it's needed when
- * initializing lws.
  */
 const TJS_HOME = getTjsHome();
 
@@ -56,7 +54,9 @@ try {
     // Ignore.
 }
 
-core.setCookieJarPath(path.join(TJS_HOME, 'cookies.txt'));
+// Resolved when lws is initialized (or a worker created) rather than now, so the
+// jar follows a TJS_HOME set at runtime, like localStorage does.
+core.setCookieJarPathResolver(() => path.join(getTjsHome(), 'cookies.txt'));
 
 /**
  * CA bundle override.
@@ -104,6 +104,10 @@ Options:
   --tls-ca FILE
         Path to a custom CA bundle PEM file
         (env: TJS_CA_BUNDLE, SSL_CERT_FILE)
+
+  --preload FILE
+        Load a module before the program and in every Worker
+        (can be repeated; modules load in the given order)
 
 Subcommands:
   run
@@ -277,7 +281,7 @@ if (!isBundled) {
             version: 'v'
         },
         boolean: __TJS_HELP__ ? [ 'h', 'v' ] : [ 'v' ],
-        string: __TJS_TLS_CA__ ? [ 'e', 'tls-ca' ] : [ 'e' ],
+        string: __TJS_TLS_CA__ ? [ 'e', 'tls-ca', 'preload' ] : [ 'e', 'preload' ],
         stopEarly: true,
         unknown: option => {
             if (![ 'memory-limit', 'stack-size', 'wasm-stack-size' ].includes(option)) {
@@ -316,9 +320,17 @@ if (!isBundled) {
             core.setCABundlePath(path.resolve(caBundlePath));
         }
 
+        const preloads = [ options.preload ].flat().filter(Boolean).map(p => path.resolve(p));
+
+        if (preloads.length) {
+            core.setPreloads(preloads);
+        }
+
         const [ command, ...subargv ] = options._;
 
         if (!command) {
+            await runPreloads(preloads);
+
             // Ordered so --minify-syntax collapses this to the piped path plus
             // one branch: `core.runRepl` does not exist on a BUILD_WITH_REPL=OFF
             // binary, so the call must be unreachable, not merely unused.
@@ -336,6 +348,7 @@ if (!isBundled) {
                 throw helpEval;
             }
 
+            await runPreloads(preloads);
             core.evalScript(expr);
         } else if (command === 'run') {
             const runOpts = getopts(subargv, {
@@ -380,6 +393,7 @@ if (!isBundled) {
                     tjs.setImportMap(mapObj, path.dirname(resolvedMapPath));
                 }
 
+                await runPreloads(preloads);
                 await core.evalFile(filename);
             }
         } else if (__TJS_SERVE__ && command === 'serve') {
@@ -410,6 +424,8 @@ if (!isBundled) {
                     key: decoder.decode(await tjs.readFile(tlsKeyPath)),
                 };
             }
+
+            await runPreloads(preloads);
 
             const mod = await import(path.resolve(filename));
             const handler = mod.default?.fetch;
@@ -487,6 +503,12 @@ if (!isBundled) {
         } else {
             throw help;
         }
+    }
+}
+
+async function runPreloads(preloads) {
+    for (const preload of preloads) {
+        await import(preload);
     }
 }
 
